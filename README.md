@@ -13,6 +13,7 @@ editor and CI run the same ruff and mypy.
 | `uv-ruff-check` | `uv run --frozen ruff check --fix --force-exclude` | pre-commit |
 | `uv-ruff-format` | `uv run --frozen ruff format --force-exclude` | pre-commit |
 | `uv-mypy` | `uv run --frozen mypy` on the paths of `[tool.mypy] files` | pre-commit |
+| `mise-docker-sync` | Fails when a Dockerfile image tag (`FROM`, `COPY --from`) states a version of python, uv, java, node, go, rust or terraform that the nearest `mise.toml` pins differently | pre-commit |
 | `no-ai-attribution` | Rejects a `Co-authored-by:` naming an AI tool and a `Generated with Claude/Copilot/…` line; human co-authors pass | commit-msg |
 
 ## Usage
@@ -33,6 +34,7 @@ repos:
       - id: uv-ruff-check
       - id: uv-ruff-format
       - id: uv-mypy
+      - id: mise-docker-sync
       - id: no-ai-attribution
 ```
 
@@ -46,6 +48,12 @@ pre-commit install
 - `default_install_hook_types` is what makes `pre-commit install` install the
   `commit-msg` hook.
 - The `uv-*` hooks are `language: system`: `uv` must be on `PATH`, in CI too.
+- `mise-docker-sync` compares the components both sides give:
+  `python:3.13-slim` agrees with `python = "3.13.11"`, `python:3.12-slim` does
+  not. It reads `ARG` defaults used in tags (`eclipse-temurin:${JAVA_VERSION}-jre`),
+  the uv image's embedded Python (`uv:0.14.0-python3.13-…`) and the JDK of a
+  Maven image (`maven:3.9-eclipse-temurin-25`). Dependabot bumps the image tag
+  but not `mise.toml`: this hook makes that PR fail until both match.
 - mypy reads `[tool.mypy] files` (for example `files = ["src", "tests"]`): it
   checks the whole program, never single files.
 

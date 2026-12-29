@@ -45,3 +45,14 @@
     - --ignore-case
   stages:
     - commit-msg
+
+- id: mise-docker-sync
+  name: mise.toml and Dockerfile images on the same versions
+  description: >-
+    Fails when a Dockerfile image tag (FROM, COPY --from) states a version of
+    python, uv, java, node, go, rust or terraform that the nearest mise.toml
+    pins differently.
+  entry: mise-docker-sync
+  language: python
+  files: (^|/)(\.?mise\.toml|Dockerfile[^/]*|[^/]+\.Dockerfile)$
+  pass_filenames: false
