@@ -39,6 +39,19 @@ repos:
         args:
           - --offline
 
+  # The Python hooks of this repository (mise_docker_sync.py). Nothing else
+  # runs ruff here, so the upstream hook is the only copy.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # frozen: v0.17.8
+    hooks:
+      - id: ruff-check
+        args:
+          - --fix
+        # Deliberately broken inputs of tests/run.sh.
+        exclude: ^tests/(cases|fixture)/
+      - id: ruff-format
+        exclude: ^tests/(cases|fixture)/
+
   # This repository's own commit-msg hook, from the working tree.
   - repo: local
     hooks:

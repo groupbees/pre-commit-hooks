@@ -60,6 +60,23 @@ for message in "$cases"/msg-*.txt; do
     --hook-stage commit-msg --commit-msg-filename "$message"
 done
 
+# mise-docker-sync: each case of tests/docker-sync goes into svc/ of a fresh
+# repository whose root mise.toml pins python 3.13.11, so pass-nested-mise
+# also proves that the nearest mise.toml wins.
+for case in "$repo"/tests/docker-sync/*/; do
+  name=$(basename "$case")
+  want=${name%%-*}
+  sync="$work/sync-$name"
+  mkdir -p "$sync/svc"
+  cp "$case"* "$sync/svc/"
+  printf '[tools]\npython = "3.13.11"\n' >"$sync/mise.toml"
+  git -C "$sync" init -q
+  git -C "$sync" add -A
+  cd "$sync"
+  expect "$want" "mise-docker-sync: ${name#"$want"-}" mise-docker-sync --all-files
+  cd "$work"
+done
+
 # The repository's own commit-msg hook (.pre-commit-config.yaml) must keep the
 # published pattern.
 published=$(grep -A6 'id: no-ai-attribution' "$repo/.pre-commit-hooks.yaml" | grep 'entry:' | sed 's/^ *//')
