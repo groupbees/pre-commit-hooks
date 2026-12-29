@@ -1,0 +1,31 @@
+name: release
+
+# A vX.Y.Z tag creates the GitHub Release: the body of the annotated tag
+# message as intro, then the PRs merged since the previous tag.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  github-release:
+    name: GitHub Release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create the release, tag message as intro, merged PRs below
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          git for-each-ref "refs/tags/${TAG}" --format='%(contents:body)' > release-intro.md
+          gh release create "${TAG}" --verify-tag --title "${TAG}" \
+            --notes-file release-intro.md --generate-notes

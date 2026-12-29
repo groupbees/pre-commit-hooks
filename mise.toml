@@ -1,0 +1,21 @@
+min_version = "2026.12.21"
+
+[tools]
+pre-commit = "4.7.0"
+python = "3.13.11"
+uv = "0.14.0"
+
+[settings]
+lockfile = true
+disable_backends = ["asdf", "vfox"]
+
+[env]
+UV_PYTHON_PREFERENCE = "only-system"
+
+[tasks.lint]
+description = "Run this repository's own pre-commit hooks"
+run = "pre-commit run --all-files --show-diff-on-failure"
+
+[tasks.test]
+description = "Run every hook of .pre-commit-hooks.yaml against the fixture project"
+run = "tests/run.sh"

@@ -1,0 +1,3 @@
+Regenerate the stubs
+
+The fixtures are generated with protoc 30.

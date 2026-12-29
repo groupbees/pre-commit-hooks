@@ -1,0 +1,47 @@
+# GroupBees pre-commit hooks. Each hook runs the tool version the calling
+# project pins (uv.lock): this repository holds how a tool is run, never which
+# version.
+
+- id: uv-ruff-check
+  name: ruff check (uv.lock)
+  description: ruff check --fix with the ruff of the project's uv.lock.
+  entry: uv run --frozen ruff check --fix --force-exclude
+  language: system
+  types_or:
+    - python
+    - pyi
+  require_serial: true
+
+- id: uv-ruff-format
+  name: ruff format (uv.lock)
+  description: ruff format with the ruff of the project's uv.lock.
+  entry: uv run --frozen ruff format --force-exclude
+  language: system
+  types_or:
+    - python
+    - pyi
+  require_serial: true
+
+- id: uv-mypy
+  name: mypy (uv.lock)
+  description: >-
+    mypy on the paths of [tool.mypy] files, with the mypy and the dependencies
+    of the project's uv.lock.
+  entry: uv run --frozen mypy
+  language: system
+  types_or:
+    - python
+    - pyi
+  pass_filenames: false
+
+- id: no-ai-attribution
+  name: no AI attribution in the commit message
+  description: >-
+    Rejects a Co-authored-by trailer naming an AI tool and a "Generated with
+    Claude/Copilot/..." line. Human co-authors pass.
+  entry: '^\s*co-authored-by:.*\b(claude|anthropic|copilot|cursor|codex|gemini)\b|generated (with|by) \[?(claude|copilot|cursor|codex|gemini)'
+  language: pygrep
+  args:
+    - --ignore-case
+  stages:
+    - commit-msg
